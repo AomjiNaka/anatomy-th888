@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnatomyTH — Visual Human Body Systems Atlas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"IBM Plex Sans Thai"', 'sans-serif'],
+                        thai: ['"IBM Plex Sans Thai"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#172033',
+                            900: '#0F172A',
+                            950: '#090D16',
+                        },
+                        bio: {
+                            teal: '#0D9488',
+                            indigo: '#4F46E5',
+                            surface: '#F8FAFC',
+                        }
+                    },
+                    boxShadow: {
+                        'bento': '0 1px 3px 0 rgba(15, 23, 42, 0.03), 0 8px 24px -4px rgba(15, 23, 42, 0.04)',
+                        'glass': '0 8px 32px 0 rgba(15, 23, 42, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Thai', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            background-image: radial-gradient(#CBD5E1 0.65px, transparent 0.65px);
+            background-size: 24px 24px;
+        }
+        .bento-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 20px;
+            box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.03), 0 8px 24px -4px rgba(15, 23, 42, 0.04);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(79, 70, 229, 0.06);
+        }
+        .organ-hotspot {
+            cursor: pointer;
+            transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+        }
+        .organ-hotspot:hover, .organ-hotspot.active {
+            filter: drop-shadow(0 0 10px rgba(79, 70, 229, 0.55));
+            transform: scale(1.04);
+        }
+        .radar-pulse {
+            animation: radarPulse 2.5s infinite cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: center;
+        }
+        @keyframes radarPulse {
+            0% { transform: scale(0.92); opacity: 0.85; }
+            75% { transform: scale(1.36); opacity: 0; }
+            100% { transform: scale(0.92); opacity: 0; }
+        }
+        .scan-line {
+            animation: scanMove 5s ease-in-out infinite;
+        }
+        @keyframes scanMove {
+            0%, 100% { transform: translateY(20px); opacity: 0.25; }
+            50% { transform: translateY(465px); opacity: 0.6; }
+        }
+        @keyframes lubDubPulse {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.13); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.08); }
+            56% { transform: scale(1); }
+        }
+        @keyframes flowDash {
+            to { stroke-dashoffset: -36; }
+        }
+        @keyframes nerveSignalMove {
+            0% { stroke-dashoffset: 180; opacity: 0.35; }
+            50% { opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0.35; }
+        }
+        @keyframes lungBreath {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.07); }
+        }
+        @keyframes diaphragmMove {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(5px); }
+        }
+        @keyframes peristalsisWave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.06); }
+        }
+        @keyframes muscleFlex {
+            0%, 100% { transform: scaleX(1) scaleY(1); }
+            50% { transform: scaleX(1.06) scaleY(0.94); }
+        }
+        @keyframes skeletonAlignGlow {
+            0%, 100% { opacity: 0.72; }
+            50% { opacity: 1; }
+        }
+        .motion-paused * {
+            animation-play-state: paused !important;
+        }
+        .tactile-pill {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .tactile-pill:hover {
+            transform: translateY(-2px);
+        }
+        .tactile-pill:active {
+            transform: translateY(0px) scale(0.98);
+        }
+        .sliding-indicator {
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+        .fade-up {
+            animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- ==================== TOP NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-indigo-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                        <circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2"/>
+                    </svg>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="font-extrabold text-lg tracking-tight text-slate-900">Anatomy<span class="bg-gradient-to-r from-teal-600 to-indigo-600 bg-clip-text text-transparent">TH</span></span>
+                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                        VISUAL ATLAS
+                    </span>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+                <a href="#explorer" class="px-3.5 py-1.5 rounded-full hover:text-slate-900 hover:bg-slate-100/80 transition">ระบบร่างกาย</a>
+                <a href="#quiz-section" class="px-3.5 py-1.5 rounded-full hover:text-slate-900 hover:bg-slate-100/80 transition">เช็กความเข้าใจ</a>
+            </nav>
+
+            <!-- Creator Credit Pill (IG: i4o532) -->
+            <a href="https://instagram.com/i4o532" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium shadow-sm transition group">
+                <span class="w-1.5 h-1.5 rounded-full bg-teal-400 group-hover:animate-ping"></span>
+                <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-white transition" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke-linecap="round"></line>
+                </svg>
+                <span class="font-mono tracking-tight">IG: i4o532</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ==================== COMPACT VISUAL HERO & INSTANT SEARCH ==================== -->
+    <section class="relative pt-8 pb-6 sm:pt-10 sm:pb-8 overflow-hidden">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[720px] h-[220px] bg-gradient-to-r from-teal-400/15 via-indigo-400/15 to-teal-400/15 blur-3xl pointer-events-none -z-10"></div>
+
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-2xs text-[11px] font-mono font-medium text-slate-600 mb-4">
+                <span class="text-teal-600 font-semibold">8 CORE SYSTEMS</span>
+                <span>•</span>
+                <span>VISUAL BIO-SCAN</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12] mb-3">
+                Anatomy<span class="bg-gradient-to-r from-teal-600 to-indigo-600 bg-clip-text text-transparent">TH</span> Visual Atlas
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-thai mb-6">
+                แผนภาพร่างกายแบบโต้ตอบ เน้นภาพ แผนผัง และตัวเลขสำคัญ เข้าใจไวในคลิกเดียว
+            </p>
+
+            <!-- Instant Search ('/' shortcut) -->
+            <div class="max-w-xl mx-auto relative">
+                <div class="relative flex items-center bg-white rounded-2xl border border-slate-200/90 shadow-bento focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all">
+                    <svg class="w-4 h-4 text-slate-400 ml-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                    </svg>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="ค้นหาระบบ หรืออวัยวะ เช่น หัวใจ, สมอง, ปอด, กระดูก..."
+                        class="w-full px-3 py-3 bg-transparent text-slate-900 placeholder-slate-400 focus:outline-none text-sm"
+                        autocomplete="off"
+                    >
+                    <div class="flex items-center gap-2 mr-2.5 shrink-0">
+                        <button
+                            id="clearSearchBtn"
+                            onclick="clearSearch()"
+                            class="hidden px-2 py-1 text-[11px] font-medium text-slate-500 hover:text-slate-900 bg-slate-100 rounded-lg transition">
+                            ล้าง
+                        </button>
+                        <kbd id="shortcutHint" class="hidden sm:inline-flex items-center justify-center w-6 h-6 text-xs font-mono font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded-md">
+                            /
+                        </kbd>
+                    </div>
+                </div>
+
+                <!-- Quick Organ Chips -->
+                <div class="flex flex-wrap items-center justify-center gap-1.5 mt-3 text-xs">
+                    <button onclick="quickSearch('หัวใจ')" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition font-medium">หัวใจ</button>
+                    <button onclick="quickSearch('สมอง')" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition font-medium">สมอง</button>
+                    <button onclick="quickSearch('ปอด')" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition font-medium">ปอด</button>
+                    <button onclick="quickSearch('กระเพาะ')" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition font-medium">กระเพาะ</button>
+                    <button onclick="quickSearch('กระดูก')" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition font-medium">กระดูก</button>
+                    <button onclick="quickSearch('กล้ามเนื้อ')" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition font-medium">กล้ามเนื้อ</button>
+                    <button onclick="quickSearch('ต่อมไร้ท่อ')" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition font-medium">ต่อมไร้ท่อ</button>
+                    <button onclick="quickSearch('สืบพันธุ์')" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition font-medium">สืบพันธุ์</button>
+                </div>
+
+                <!-- Search Dropdown -->
+                <div id="searchResultsBox" class="hidden absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl rounded-2xl shadow-glass border border-slate-200 text-left overflow-hidden z-30 max-h-72 overflow-y-auto">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== BENTO BODY EXPLORER ==================== -->
+    <main id="explorer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+
+        <!-- 8 System Selector Pills -->
+        <div class="mb-6">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">SYSTEMS // 01–08</span>
+                <span id="activeSystemBadge" class="text-[11px] font-mono font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">
+                    SYS // 01 • CIRCULATORY
+                </span>
+            </div>
+            <div id="systemSelectorGrid" class="relative flex lg:grid lg:grid-cols-4 gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                <div id="systemSlidingTrack" class="hidden"></div>
+            </div>
+        </div>
+
+        <!-- Bento Grid: Left Bio-Scan SVG (5 cols) | Right Visual Bento Cards (7 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT: BIO-SCAN SVG & VISUAL ORGAN INSPECTOR -->
+            <div class="lg:col-span-5 bento-card p-5 sm:p-6 lg:sticky lg:top-20">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-teal-600 block">BIO-SCAN SVG</span>
+                        <h2 class="text-base font-bold text-slate-900">แผนภาพตำแหน่งอวัยวะ</h2>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button
+                            id="motionToggleBtn"
+                            onclick="toggleMotionPlayback()"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1 rounded-full border border-slate-200/80 transition"
+                            title="สลับเล่น/หยุดแอนิเมชัน"
+                        >
+                            <span id="motionStatusDot" class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                            <span id="motionToggleLabel">MOTION ON</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- System Motion Control Bar -->
+                <div id="motionControlStrip" class="mb-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-[11px] font-mono">
+                    <span id="motionModeLabel" class="text-slate-600 font-semibold truncate">PULSE • 72 BPM</span>
+                    <div id="motionActionButtons" class="flex items-center gap-1.5 shrink-0">
+                    </div>
+                </div>
+
+                <!-- SVG Body Container -->
+                <div class="relative rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-slate-200/80 p-3.5 overflow-hidden flex flex-col items-center">
+                    <div class="w-full flex justify-between text-[10px] font-mono text-slate-400 tracking-wider mb-1">
+                        <span>ANTERIOR VIEW</span>
+                        <span>1:1 SCALE</span>
+                    </div>
+
+                    <svg id="bodySvg" viewBox="0 0 320 520" class="w-full max-w-[265px] h-auto select-none relative z-10" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bioSilhouette" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#E2E8F0" stop-opacity="0.85" />
+                                <stop offset="100%" stop-color="#CBD5E1" stop-opacity="0.65" />
+                            </linearGradient>
+                            <linearGradient id="scanGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#0D9488" stop-opacity="0" />
+                                <stop offset="50%" stop-color="#4F46E5" stop-opacity="0.45" />
+                                <stop offset="100%" stop-color="#0D9488" stop-opacity="0" />
+                            </linearGradient>
+                        </defs>
+
+                        <line x1="160" y1="15" x2="160" y2="500" stroke="#94A3B8" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.45"/>
+                        <line x1="35" y1="185" x2="285" y2="185" stroke="#94A3B8" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+                        <line x1="35" y1="295" x2="285" y2="295" stroke="#94A3B8" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+
+                        <g id="human-base" fill="url(#bioSilhouette)" stroke="#94A3B8" stroke-width="1.2">
+                            <path d="M160,22 C137,22 122,40 122,64 C122,84 134,100 146,105 L146,122 L174,122 L174,105 C186,100 198,84 198,64 C198,40 183,22 160,22 Z" />
+                            <path d="M146,122 L102,132 C86,136 78,148 74,168 L54,265 C51,277 61,283 69,274 L95,185 L103,185 L103,295 L96,475 C95,488 113,490 116,477 L148,325 L172,325 L204,477 C207,490 225,488 224,475 L217,295 L217,185 L225,185 L251,274 C259,283 269,277 266,265 L246,168 C242,148 234,136 218,132 L174,122 Z" />
+                        </g>
+
+                        <g id="svgPhysiologyLayer" class="pointer-events-none"></g>
+                        <rect x="40" y="0" width="240" height="2" fill="url(#scanGradient)" class="scan-line pointer-events-none" />
+                        <g id="svgOrganLayer"></g>
+                        <g id="svgCalloutLayer" class="pointer-events-none"></g>
+                    </svg>
+
+                    <!-- Quick Organ Chips -->
+                    <div id="organQuickPills" class="flex flex-wrap justify-center gap-1.5 mt-3 pt-3 border-t border-slate-200/80 w-full relative z-10">
+                    </div>
+                </div>
+
+                <!-- Visual Organ Inspector Card -->
+                <div id="organInspectorCard" class="mt-4 p-4 sm:p-5 rounded-2xl bg-slate-900 text-white relative overflow-hidden shadow-md">
+                    <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-indigo-500/20 blur-2xl pointer-events-none"></div>
+                    <div class="absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-teal-500/20 blur-2xl pointer-events-none"></div>
+
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div id="organMiniDiagram" class="w-11 h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                                </div>
+                                <div class="min-w-0">
+                                    <span id="organTag" class="text-[10px] font-mono uppercase tracking-wider text-teal-300 block">ORGAN INSPECTOR</span>
+                                    <h3 id="organName" class="text-base font-bold text-white truncate">หัวใจ</h3>
+                                </div>
+                            </div>
+                            <span id="organLatin" class="text-[10px] font-mono text-indigo-200 bg-white/10 px-2.5 py-1 rounded-lg border border-white/10 shrink-0">COR</span>
+                        </div>
+
+                        <div id="organBulletTags" class="flex flex-wrap gap-1.5 mt-3">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: VISUAL SYSTEM SNAPSHOT & COMPACT TABS -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Bento Card 1: System Header + Mini Diagram + Metric Pills -->
+                <div class="bento-card p-5 sm:p-6 fade-up">
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-3.5">
+                            <div id="detailIconBox" class="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0">
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h2 id="detailTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">ระบบไหลเวียนโลหิต</h2>
+                                    <span id="detailSubtitle" class="text-[11px] font-mono font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">CARDIOVASCULAR</span>
+                                </div>
+                                <div id="detailRoleChips" class="flex flex-wrap gap-1.5 mt-2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mini Inline System Schematic SVG -->
+                        <div id="detailSchematicBox" class="w-28 h-16 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center p-1.5 shrink-0">
+                        </div>
+                    </div>
+
+                    <!-- Visual Metric Pills -->
+                    <div id="detailMetricsGrid" class="grid grid-cols-3 gap-3 mt-4">
+                    </div>
+                </div>
+
+                <!-- Bento Card 2: Compact Visual Tabs ('ภาพรวม & กลไก', 'อวัยวะสำคัญ', 'ภาวะผิดปกติ') -->
+                <div class="bento-card p-5 sm:p-6 fade-up">
+                    <div class="relative p-1.5 bg-slate-100/90 rounded-2xl grid grid-cols-3 gap-1 mb-5 border border-slate-200/60" role="tablist">
+                        <div id="contentSlidingPill" class="sliding-indicator absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-xl bg-white shadow-sm pointer-events-none z-0"></div>
+                        <button onclick="switchContentTab('overview')" id="tab-btn-overview" class="content-tab-btn relative z-10 py-2 px-2.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-900 transition-colors">
+                            ภาพรวม &amp; กลไก
+                        </button>
+                        <button onclick="switchContentTab('organs')" id="tab-btn-organs" class="content-tab-btn relative z-10 py-2 px-2.5 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:text-slate-900 transition-colors">
+                            อวัยวะสำคัญ
+                        </button>
+                        <button onclick="switchContentTab('disorders')" id="tab-btn-disorders" class="content-tab-btn relative z-10 py-2 px-2.5 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:text-slate-900 transition-colors">
+                            ภาวะผิดปกติ
+                        </button>
+                    </div>
+
+                    <!-- Tab 1: ภาพรวม & กลไก -->
+                    <div id="tab-panel-overview" class="content-tab-panel space-y-5">
+                        <div>
+                            <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-teal-600 block mb-2.5">CORE ROLES</span>
+                            <div id="detailKeyChips" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-indigo-600 block mb-3">WORKFLOW FLOWCHART</span>
+                            <div id="detailFlowBadges" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400">SYSTEM INDEX</span>
+                                <span id="detailIndexLabel" class="text-[11px] font-mono font-semibold text-teal-700">EFFICIENCY</span>
+                            </div>
+                            <div id="detailMiniBars" class="space-y-2.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: อวัยวะสำคัญ -->
+                    <div id="tab-panel-organs" class="content-tab-panel hidden">
+                        <div id="detailOrgansGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: ภาวะผิดปกติ -->
+                    <div id="tab-panel-disorders" class="content-tab-panel hidden space-y-4">
+                        <div id="detailDisordersGrid" class="grid grid-cols-1 gap-3">
+                        </div>
+                        <div class="pt-3 border-t border-slate-100">
+                            <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-teal-600 block mb-2">QUICK CARE</span>
+                            <div id="detailCareChips" class="flex flex-wrap gap-2">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== QUICK VISUAL 6-QUESTION CHECK ==================== -->
+    <section id="quiz-section" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+        <div class="bento-card p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-teal-500 via-indigo-500 to-teal-500"></div>
+
+            <div class="flex items-center justify-between gap-3 mb-5">
+                <div>
+                    <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-indigo-600">VISUAL CHECK</span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">เช็กความเข้าใจ 6 ข้อ</h2>
+                </div>
+                <span id="quizScoreLive" class="font-mono text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+                    0 / 6
+                </span>
+            </div>
+
+            <div class="mb-5">
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+                    <span id="quizProgressText">Q01 / 06</span>
+                    <span id="quizPercentProgress">17%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="quizProgressBar" class="h-full bg-gradient-to-r from-teal-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 17%"></div>
+                </div>
+            </div>
+
+            <div id="quizQuestionArea">
+                <h3 id="quizQuestionText" class="text-base font-bold text-slate-900 mb-4"></h3>
+                <div id="quizOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                <div id="quizFeedbackBox" class="hidden mt-4 px-4 py-3 rounded-xl text-xs sm:text-sm font-thai border"></div>
+                <div class="mt-5 flex justify-end">
+                    <button id="quizNextBtn" onclick="nextQuestion()" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white font-medium text-xs sm:text-sm transition">
+                        <span>ข้อถัดไป</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="quizResultArea" class="hidden text-center py-4">
+                <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-3 bg-gradient-to-br from-teal-500 to-indigo-600 text-white">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div id="quizFinalScoreText" class="text-2xl font-extrabold text-slate-900 font-mono">5 / 5</div>
+                <div id="quizPercentageText" class="text-xs font-mono text-teal-600 font-semibold mt-0.5 mb-4">100%</div>
+                <button onclick="restartQuiz()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white font-medium text-xs sm:text-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                    </svg>
+                    <span>ทำอีกครั้ง</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER & CREATOR CREDIT (IG: i4o532) ==================== -->
+    <footer class="border-t border-slate-200 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="font-extrabold text-base text-slate-900">Anatomy<span class="text-indigo-600">TH</span></span>
+                <span class="text-slate-300">|</span>
+                <span class="text-xs font-mono text-slate-500">Educational Bio-Visual Reference</span>
+                <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    Custom Web &amp; Interactive UI by IG: i4o532
+                </span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-center gap-4">
+                <div>
+                    <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-indigo-600 block">CREATOR</span>
+                    <span class="text-sm font-extrabold text-slate-900 font-mono">IG: i4o532</span>
+                </div>
+                <button
+                    onclick="copyCreatorHandle()"
+                    id="copyIgBtn"
+                    class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+                    Copy IG
+                </button>
+                <a
+                    href="https://instagram.com/i4o532"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke-linecap="round"></line>
+                    </svg>
+                    <span>Instagram</span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const bodySystemsData = [
+            {
+                id: 'circulatory',
+                code: 'SYS // 01',
+                name: 'ระบบไหลเวียนโลหิต',
+                enName: 'CIRCULATORY',
+                accentGradient: 'from-rose-600 to-indigo-600',
+                iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>`,
+                schematicSvg: `<svg viewBox="0 0 100 50" class="w-full h-full"><circle cx="22" cy="25" r="9" fill="#E11D48" opacity="0.9"/><path d="M31,25 L68,25" stroke="#4F46E5" stroke-width="2.5" stroke-dasharray="3 2"/><circle cx="78" cy="25" r="9" fill="#0D9488" opacity="0.9"/><path d="M62,21 L68,25 L62,29" fill="none" stroke="#4F46E5" stroke-width="2"/></svg>`,
+                roleChips: ['ส่งออกซิเจน', 'ลำเลียงสารอาหาร', 'คุมอุณหภูมิ'],
+                metrics: [
+                    { label: 'HEART RATE', value: '60–100 bpm', pct: 75 },
+                    { label: 'BLOOD VOL', value: '4.5–5.5 L', pct: 85 },
+                    { label: 'BP TARGET', value: '<120/80', pct: 80 }
+                ],
+                keyChips: [
+                    { title: 'O₂ & Nutrient', tag: 'ขนส่งสารอาหารและก๊าซ' },
+                    { title: 'CO₂ & Waste', tag: 'รับของเสียกลับไปกำจัด' },
+                    { title: 'Homeostasis', tag: 'คุมอุณหภูมิและ pH เลือด' },
+                    { title: 'Defense & Clot', tag: 'ภูมิคุ้มกันและการห้ามเลือด' }
+                ],
+                flowSteps: [
+                    { step: '01', label: 'หัวใจสูบฉีด', sub: '4 ห้อง + ลิ้นหัวใจ' },
+                    { step: '02', label: 'หลอดเลือดนำพา', sub: 'แดง → ฝอย → ดำ' },
+                    { step: '03', label: 'แลกเปลี่ยนที่เซลล์', sub: 'O₂ เข้า / CO₂ ออก' }
+                ],
+                bars: [
+                    { label: 'Pulmonary Loop', pct: 82, color: 'bg-teal-600' },
+                    { label: 'Systemic Loop', pct: 94, color: 'bg-indigo-600' }
+                ],
+                disorders: [
+                    { name: 'ความดันโลหิตสูง', tag: 'HYPERTENSION' },
+                    { name: 'หลอดเลือดหัวใจตีบ', tag: 'CAD' },
+                    { name: 'ภาวะหัวใจล้มเหลว', tag: 'HEART FAILURE' }
+                ],
+                careChips: ['คาร์ดิโอ 150 นาที/สัปดาห์', 'ลดโซเดียม', 'งดสูบบุหรี่', 'ตรวจเลือดประจำปี'],
+                organs: [
+                    {
+                        id: 'heart',
+                        name: 'หัวใจ',
+                        latin: 'COR',
+                        tags: ['4 ห้อง', 'กล้ามเนื้อหัวใจ', 'ปั๊มเลือด'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M18 30 C18 30 6 21 6 12.5 C6 8.5 9.2 6 12.8 6 C15.2 6 17.2 7.3 18 9.2 C18.8 7.3 20.8 6 23.2 6 C26.8 6 30 8.5 30 12.5 C30 21 18 30 18 30 Z" fill="#F43F5E"/></svg>`,
+                        svgMarkup: `
+                            <path d="M162,162 C155,152 142,155 142,168 C142,182 162,196 165,200 C168,196 186,182 186,168 C186,155 173,152 165,162 Z" fill="#E11D48" stroke="#881337" stroke-width="1.8"/>
+                            <circle cx="164" cy="175" r="18" fill="none" stroke="#F43F5E" stroke-width="1.6" class="radar-pulse"/>
+                        `
+                    },
+                    {
+                        id: 'arteries',
+                        name: 'หลอดเลือดแดง',
+                        latin: 'ARTERIAE',
+                        tags: ['เลือดออกซิเจนสูง', 'ผนังหนา', 'Aorta'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M18 6 V30 M18 14 L9 22 M18 14 L27 22" stroke="#FB7185" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`,
+                        svgMarkup: `
+                            <path d="M163,156 C163,142 152,142 152,154 M160,152 L160,92 M160,145 L112,165 L85,235 M160,145 L208,165 L235,235 M163,198 L163,290 L135,440 M163,290 L190,440" fill="none" stroke="#E11D48" stroke-width="3" stroke-linecap="round"/>
+                        `
+                    },
+                    {
+                        id: 'veins',
+                        name: 'หลอดเลือดดำ',
+                        latin: 'VENAE',
+                        tags: ['เลือดกลับหัวใจ', 'มีลิ้นกันย้อน', 'Vena Cava'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M14 30 V8 M22 30 V8 M14 18 H22" stroke="#818CF8" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>`,
+                        svgMarkup: `
+                            <path d="M153,155 L153,95 M153,150 L106,170 L78,240 M153,150 L214,170 L242,240 M155,198 L155,292 L127,440 M155,292 L198,440" fill="none" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"/>
+                        `
+                    }
+                ]
+            },
+            {
+                id: 'nervous',
+                code: 'SYS // 02',
+                name: 'ระบบประสาท',
+                enName: 'NERVOUS',
+                accentGradient: 'from-indigo-600 to-teal-600',
+                iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>`,
+                schematicSvg: `<svg viewBox="0 0 100 50" class="w-full h-full"><circle cx="24" cy="25" r="10" fill="#4F46E5"/><path d="M34,25 L55,25 L68,14 M55,25 L68,36" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="72" cy="14" r="4" fill="#6366F1"/><circle cx="72" cy="36" r="4" fill="#14B8A6"/></svg>`,
+                roleChips: ['รับรู้สิ่งเร้า', 'ประมวลผล', 'สั่งการไว'],
+                metrics: [
+                    { label: 'NEURONS', value: '~86B', pct: 92 },
+                    { label: 'SIGNAL SPEED', value: '120 m/s', pct: 88 },
+                    { label: 'O₂ SHARE', value: '~20%', pct: 70 }
+                ],
+                keyChips: [
+                    { title: 'Sensory Input', tag: 'รับสัญญาณจากตัวรับ' },
+                    { title: 'CNS Processing', tag: 'คิด ความจำ การทรงตัว' },
+                    { title: 'Motor Output', tag: 'สั่งการกล้ามเนื้อลาย' },
+                    { title: 'Autonomic', tag: 'คุมระบบอัตโนมัติ' }
+                ],
+                flowSteps: [
+                    { step: '01', label: 'รับสิ่งเร้า', sub: 'Sensory Neuron' },
+                    { step: '02', label: 'ประมวลผล', sub: 'Brain & Cord' },
+                    { step: '03', label: 'สั่งการตอบสนอง', sub: 'Motor / Gland' }
+                ],
+                bars: [
+                    { label: 'Central (CNS)', pct: 90, color: 'bg-indigo-600' },
+                    { label: 'Peripheral (PNS)', pct: 86, color: 'bg-teal-600' }
+                ],
+                disorders: [
+                    { name: 'โรคหลอดเลือดสมอง', tag: 'STROKE' },
+                    { name: 'โรคอัลไซเมอร์', tag: 'ALZHEIMER' },
+                    { name: 'โรคลมชัก', tag: 'EPILEPSY' }
+                ],
+                careChips: ['นอน 7–9 ชม.', 'โอเมก้า-3 & วิตามิน B', 'ฝึกทักษะใหม่', 'คุมความดัน'],
+                organs: [
+                    {
+                        id: 'brain',
+                        name: 'สมอง',
+                        latin: 'ENCEPHALON',
+                        tags: ['Cerebrum', 'Cerebellum', 'Brainstem'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><ellipse cx="18" cy="18" rx="11" ry="9" fill="#818CF8"/><path d="M18 9 V27" stroke="#EEF2FF" stroke-width="1.8"/></svg>`,
+                        svgMarkup: `
+                            <path d="M134,62 C132,42 146,30 160,30 C174,30 188,42 186,62 C188,72 178,80 160,78 C142,80 132,72 134,62 Z" fill="#4F46E5" stroke="#312E81" stroke-width="1.8"/>
+                            <path d="M160,32 L160,76 M142,48 Q152,52 145,62 M178,48 Q168,52 175,62" fill="none" stroke="#C7D2FE" stroke-width="1.4"/>
+                        `
+                    },
+                    {
+                        id: 'spinal-cord',
+                        name: 'ไขสันหลัง',
+                        latin: 'MEDULLA SPINALIS',
+                        tags: ['ส่งสัญญาณ', 'Reflex Arc', 'แนวกระดูกสันหลัง'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><rect x="15" y="6" width="6" height="24" rx="3" fill="#6366F1"/></svg>`,
+                        svgMarkup: `
+                            <line x1="160" y1="80" x2="160" y2="275" stroke="#4F46E5" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="160" y1="80" x2="160" y2="275" stroke="#E0E7FF" stroke-width="1.4" stroke-dasharray="4 3"/>
+                        `
+                    },
+                    {
+                        id: 'peripheral-nerves',
+                        name: 'เส้นประสาท',
+                        latin: 'NERVI',
+                        tags: ['สมอง 12 คู่', 'ไขสันหลัง 31 คู่', 'ทั่วร่างกาย'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M18 8 V28 M18 15 L8 25 M18 15 L28 25" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>`,
+                        svgMarkup: `
+                            <path d="M160,128 L108,158 L70,255 M160,128 L212,158 L250,255 M160,175 L120,210 M160,175 L200,210 M160,265 L125,340 L110,455 M160,265 L195,340 L210,455" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+                        `
+                    }
+                ]
+            },
+            {
+                id: 'respiratory',
+                code: 'SYS // 03',
+                name: 'ระบบหายใจ',
+                enName: 'RESPIRATORY',
+                accentGradient: 'from-teal-600 to-emerald-600',
+                iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"/></svg>`,
+                schematicSvg: `<svg viewBox="0 0 100 50" class="w-full h-full"><path d="M50,8 V22 L34,34 M50,22 L66,34" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="31" cy="36" r="7" fill="#14B8A6"/><circle cx="69" cy="36" r="7" fill="#14B8A6"/></svg>`,
+                roleChips: ['รับ O₂', 'ขับ CO₂', 'คุม pH เลือด'],
+                metrics: [
+                    { label: 'BREATH RATE', value: '12–20 /min', pct: 76 },
+                    { label: 'ALVEOLI AREA', value: '70–100 m²', pct: 95 },
+                    { label: 'SpO₂ NORMAL', value: '95–100%', pct: 98 }
+                ],
+                keyChips: [
+                    { title: 'Gas Exchange', tag: 'แลกเปลี่ยน O₂ และ CO₂' },
+                    { title: 'Acid-Base', tag: 'รักษาสมดุลกรด-ด่าง' },
+                    { title: 'Air Conditioning', tag: 'กรองและเพิ่มความชื้น' },
+                    { title: 'Phonation', tag: 'ช่วยการออกเสียง' }
+                ],
+                flowSteps: [
+                    { step: '01', label: 'หายใจเข้า', sub: 'กะบังลมหดตัว' },
+                    { step: '02', label: 'แลกเปลี่ยนก๊าซ', sub: 'Alveoli ↔ เลือด' },
+                    { step: '03', label: 'หายใจออก', sub: 'ขับ CO₂ ออก' }
+                ],
+                bars: [
+                    { label: 'Ventilation', pct: 88, color: 'bg-teal-600' },
+                    { label: 'Diffusion', pct: 94, color: 'bg-indigo-600' }
+                ],
+                disorders: [
+                    { name: 'ปอดอุดกั้นเรื้อรัง', tag: 'COPD' },
+                    { name: 'โรคหอบหืด', tag: 'ASTHMA' },
+                    { name: 'ปอดอักเสบ', tag: 'PNEUMONIA' }
+                ],
+                careChips: ['เลี่ยงควันและ PM2.5', 'ฝึกหายใจท้อง', 'ฉีดวัคซีน', 'ดื่มน้ำเพียงพอ'],
+                organs: [
+                    {
+                        id: 'trachea',
+                        name: 'หลอดลม',
+                        latin: 'TRACHEA',
+                        tags: ['กระดูกอ่อนรูป C', 'ขนกวัดกรองฝุ่น', 'แยกเข้าปอด'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M18 6 V20 L10 29 M18 20 L26 29" stroke="#2DD4BF" stroke-width="2.8" stroke-linecap="round" fill="none"/></svg>`,
+                        svgMarkup: `
+                            <path d="M160,78 L160,145 M160,145 L142,162 M160,145 L178,162" fill="none" stroke="#0F766E" stroke-width="4.5" stroke-linecap="round"/>
+                        `
+                    },
+                    {
+                        id: 'lungs',
+                        name: 'ปอด',
+                        latin: 'PULMONES',
+                        tags: ['ขวา 3 กลีบ', 'ซ้าย 2 กลีบ', 'ถุงลม ~300M'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><ellipse cx="12" cy="19" rx="6" ry="10" fill="#14B8A6"/><ellipse cx="24" cy="19" rx="6" ry="10" fill="#14B8A6"/></svg>`,
+                        svgMarkup: `
+                            <path d="M153,146 C135,146 122,165 120,192 C119,205 128,210 153,206 Z" fill="#14B8A6" fill-opacity="0.82" stroke="#0F766E" stroke-width="1.8"/>
+                            <path d="M167,146 C185,146 198,165 200,192 C201,205 192,210 167,206 Z" fill="#14B8A6" fill-opacity="0.82" stroke="#0F766E" stroke-width="1.8"/>
+                        `
+                    },
+                    {
+                        id: 'diaphragm',
+                        name: 'กะบังลม',
+                        latin: 'DIAPHRAGMA',
+                        tags: ['กั้นอก-ท้อง', 'กล้ามเนื้อหลัก', 'เปลี่ยนแรงดัน'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M6 22 Q18 11 30 22" stroke="#818CF8" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>`,
+                        svgMarkup: `
+                            <path d="M118,212 Q160,196 202,212" fill="none" stroke="#4F46E5" stroke-width="3.8" stroke-linecap="round"/>
+                        `
+                    }
+                ]
+            },
+            {
+                id: 'digestive',
+                code: 'SYS // 04',
+                name: 'ระบบย่อยอาหาร',
+                enName: 'DIGESTIVE',
+                accentGradient: 'from-amber-600 to-teal-600',
+                iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/></svg>`,
+                schematicSvg: `<svg viewBox="0 0 100 50" class="w-full h-full"><rect x="16" y="16" width="22" height="18" rx="7" fill="#F59E0B"/><path d="M38,25 H52 L60,17 L68,33 L76,25 H86" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`,
+                roleChips: ['ย่อยเชิงกล-เคมี', 'ดูดซึมสารอาหาร', 'ขับกากอาหาร'],
+                metrics: [
+                    { label: 'GI LENGTH', value: '~9 m', pct: 90 },
+                    { label: 'GASTRIC pH', value: '1.5–3.5', pct: 85 },
+                    { label: 'TRANSIT', value: '24–72 h', pct: 72 }
+                ],
+                keyChips: [
+                    { title: 'Mechanical', tag: 'บดเคี้ยวและบีบตัว' },
+                    { title: 'Enzymatic', tag: 'ย่อยด้วยเอนไซม์จำเพาะ' },
+                    { title: 'Absorption', tag: 'ดูดซึมผ่านลำไส้เล็ก' },
+                    { title: 'Gut Microbiota', tag: 'จุลินทรีย์และขับถ่าย' }
+                ],
+                flowSteps: [
+                    { step: '01', label: 'ย่อยเริ่มต้น', sub: 'ปาก → กระเพาะ' },
+                    { step: '02', label: 'ย่อย & ดูดซึม', sub: 'ลำไส้เล็ก + ตับ' },
+                    { step: '03', label: 'ดูดน้ำกลับ', sub: 'ลำไส้ใหญ่' }
+                ],
+                bars: [
+                    { label: 'Small Intestine', pct: 92, color: 'bg-teal-600' },
+                    { label: 'Colon Water', pct: 78, color: 'bg-indigo-600' }
+                ],
+                disorders: [
+                    { name: 'กรดไหลย้อน', tag: 'GERD' },
+                    { name: 'แผลในกระเพาะอาหาร', tag: 'ULCER' },
+                    { name: 'ไขมันพอกตับ', tag: 'FATTY LIVER' }
+                ],
+                careChips: ['ใยอาหาร 25–30g/วัน', 'ไม่นอนหลังกินทันที', 'ลดแอลกอฮอล์', 'เคี้ยวให้ละเอียด'],
+                organs: [
+                    {
+                        id: 'liver',
+                        name: 'ตับ',
+                        latin: 'HEPAR',
+                        tags: ['สร้างน้ำดี', 'เมแทบอลิซึม', 'กำจัดสารพิษ'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M7 21 C7 12 22 12 29 18 C24 26 12 28 7 21 Z" fill="#D97706"/></svg>`,
+                        svgMarkup: `
+                            <path d="M124,210 C124,198 158,198 168,206 C158,222 135,228 124,220 Z" fill="#B45309" stroke="#78350F" stroke-width="1.6"/>
+                        `
+                    },
+                    {
+                        id: 'stomach',
+                        name: 'กระเพาะอาหาร',
+                        latin: 'GASTER',
+                        tags: ['กรด HCl', 'เอนไซม์ Pepsin', 'คลุกเคล้าอาหาร'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M14 9 C24 9 28 17 25 25 C22 30 12 29 10 22 C9 17 11 11 14 9 Z" fill="#FBBF24"/></svg>`,
+                        svgMarkup: `
+                            <path d="M162,202 C178,200 192,212 188,228 C184,238 166,238 158,228 C154,222 156,208 162,202 Z" fill="#F59E0B" stroke="#92400E" stroke-width="1.8"/>
+                        `
+                    },
+                    {
+                        id: 'intestines',
+                        name: 'ลำไส้',
+                        latin: 'INTESTINUM',
+                        tags: ['ดูดซึมสารอาหาร', 'ดูดซึมน้ำ', 'ขับถ่าย'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><rect x="8" y="10" width="20" height="16" rx="5" fill="none" stroke="#2DD4BF" stroke-width="2.5"/><path d="M12 16 H24 M12 21 H24" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+                        svgMarkup: `
+                            <rect x="132" y="242" width="56" height="44" rx="14" fill="none" stroke="#D97706" stroke-width="5"/>
+                            <path d="M142,252 Q160,248 176,254 Q142,262 176,268 Q144,274 174,278" fill="none" stroke="#0D9488" stroke-width="3.5" stroke-linecap="round"/>
+                        `
+                    }
+                ]
+            },
+            {
+                id: 'skeletal',
+                code: 'SYS // 05',
+                name: 'ระบบโครงกระดูก',
+                enName: 'SKELETAL',
+                accentGradient: 'from-slate-700 to-indigo-600',
+                iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"/></svg>`,
+                schematicSvg: `<svg viewBox="0 0 100 50" class="w-full h-full"><line x1="50" y1="8" x2="50" y2="42" stroke="#0F172A" stroke-width="3" stroke-dasharray="4 2"/><line x1="26" y1="18" x2="74" y2="18" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"/><line x1="34" y1="36" x2="66" y2="36" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+                roleChips: ['ค้ำจุนโครงสร้าง', 'ปกป้องอวัยวะ', 'สร้างเม็ดเลือด'],
+                metrics: [
+                    { label: 'ADULT BONES', value: '206 Bones', pct: 100 },
+                    { label: 'BODY Ca²⁺', value: '99% Stored', pct: 99 },
+                    { label: 'REMODELING', value: '~10% / yr', pct: 74 }
+                ],
+                keyChips: [
+                    { title: 'Support Frame', tag: 'ค้ำจุนรูปร่างร่างกาย' },
+                    { title: 'Protection', tag: 'หุ้มสมอง หัวใจ ปอด' },
+                    { title: 'Hematopoiesis', tag: 'ไขกระดูกสร้างเม็ดเลือด' },
+                    { title: 'Mineral Bank', tag: 'คลังแคลเซียมและฟอสฟอรัส' }
+                ],
+                flowSteps: [
+                    { step: '01', label: 'ค้ำจุน & ปกป้อง', sub: 'Axial + Appendicular' },
+                    { step: '02', label: 'ข้อต่อ & คานงัด', sub: 'Joints + Ligaments' },
+                    { step: '03', label: 'สร้าง & ซ่อมแซม', sub: 'Osteoblast / Osteoclast' }
+                ],
+                bars: [
+                    { label: 'Axial Skeleton', pct: 80, color: 'bg-indigo-600' },
+                    { label: 'Appendicular', pct: 95, color: 'bg-teal-600' }
+                ],
+                disorders: [
+                    { name: 'โรคกระดูกพรุน', tag: 'OSTEOPOROSIS' },
+                    { name: 'โรคข้อเสื่อม', tag: 'OSTEOARTHRITIS' },
+                    { name: 'หมอนรองกระดูกเคลื่อน', tag: 'DISC HERNIATION' }
+                ],
+                careChips: ['แคลเซียม + วิตามิน D', 'ออกกำลังลงน้ำหนัก', 'ไม่สูบบุหรี่', 'จัดท่านั่งถูกหลัก'],
+                organs: [
+                    {
+                        id: 'skull',
+                        name: 'กะโหลกศีรษะ',
+                        latin: 'CRANIUM',
+                        tags: ['หุ้มสมอง 8 ชิ้น', 'ใบหน้า 14 ชิ้น', 'ข้อต่อ Sutures'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><circle cx="18" cy="17" r="10" fill="#E2E8F0"/><circle cx="14" cy="16" r="2" fill="#0F172A"/><circle cx="22" cy="16" r="2" fill="#0F172A"/></svg>`,
+                        svgMarkup: `
+                            <circle cx="160" cy="56" r="24" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+                            <circle cx="151" cy="54" r="3.6" fill="#0F172A"/>
+                            <circle cx="169" cy="54" r="3.6" fill="#0F172A"/>
+                            <path d="M152,69 L168,69" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/>
+                        `
+                    },
+                    {
+                        id: 'ribcage-spine',
+                        name: 'สันหลังและซี่โครง',
+                        latin: 'THORAX & SPINE',
+                        tags: ['กระดูกสันหลัง 33 ชิ้น', 'ซี่โครง 12 คู่', 'กันกระแทก'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><line x1="18" y1="6" x2="18" y2="30" stroke="#818CF8" stroke-width="2.5"/><ellipse cx="18" cy="15" rx="9" ry="4" fill="none" stroke="#E2E8F0" stroke-width="2"/><ellipse cx="18" cy="22" rx="9" ry="4" fill="none" stroke="#E2E8F0" stroke-width="2"/></svg>`,
+                        svgMarkup: `
+                            <line x1="160" y1="84" x2="160" y2="285" stroke="#0F172A" stroke-width="4.5" stroke-dasharray="6 3"/>
+                            <ellipse cx="160" cy="150" rx="28" ry="8" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+                            <ellipse cx="160" cy="166" rx="32" ry="9" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+                            <ellipse cx="160" cy="182" rx="30" ry="8" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+                            <ellipse cx="160" cy="198" rx="25" ry="7" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+                        `
+                    },
+                    {
+                        id: 'limbs-bones',
+                        name: 'กระดูกรยางค์',
+                        latin: 'APPENDICULAR',
+                        tags: ['แขน-ขา-เชิงกราน', 'Femur แข็งแรงสุด', 'เคลื่อนไหว'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M13 8 L11 28 M23 8 L25 28 M10 12 H26" stroke="#2DD4BF" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`,
+                        svgMarkup: `
+                            <path d="M122,132 L198,132 M122,135 L95,185 L72,250 M198,135 L225,185 L248,250" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round"/>
+                            <path d="M134,280 Q160,295 186,280" fill="none" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M138,284 L126,375 L112,462 M182,284 L194,375 L208,462" fill="none" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+                        `
+                    }
+                ]
+            },
+            {
+                id: 'muscular',
+                code: 'SYS // 06',
+                name: 'ระบบกล้ามเนื้อ',
+                enName: 'MUSCULAR',
+                accentGradient: 'from-indigo-600 to-rose-600',
+                iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z"/></svg>`,
+                schematicSvg: `<svg viewBox="0 0 100 50" class="w-full h-full"><rect x="16" y="15" width="30" height="20" rx="10" fill="#E11D48"/><path d="M52,25 H84" stroke="#4F46E5" stroke-width="3" stroke-linecap="round"/><path d="M76,19 L84,25 L76,31" fill="none" stroke="#4F46E5" stroke-width="2.5"/></svg>`,
+                roleChips: ['สร้างการเคลื่อนไหว', 'ทรงตัว', 'สร้างความร้อน'],
+                metrics: [
+                    { label: 'MUSCLES', value: '600+ Units', pct: 90 },
+                    { label: 'BODY MASS', value: '35–40%', pct: 78 },
+                    { label: 'BODY HEAT', value: 'Up to 85%', pct: 85 }
+                ],
+                keyChips: [
+                    { title: 'Locomotion', tag: 'ดึงข้อต่อให้เคลื่อนไหว' },
+                    { title: 'Posture', tag: 'พยุงท่าทางต้านแรงโน้มถ่วง' },
+                    { title: 'Thermogenesis', tag: 'สร้างความร้อนให้ร่างกาย' },
+                    { title: 'Venous Pump', tag: 'ช่วยบีบเลือดดำกลับหัวใจ' }
+                ],
+                flowSteps: [
+                    { step: '01', label: 'กระตุ้นประสาท', sub: 'Ca²⁺ ปลดปล่อย' },
+                    { step: '02', label: 'หดตัวด้วย ATP', sub: 'Actin + Myosin' },
+                    { step: '03', label: 'ทำงานเป็นคู่', sub: 'Agonist / Antagonist' }
+                ],
+                bars: [
+                    { label: 'Skeletal Muscle', pct: 90, color: 'bg-indigo-600' },
+                    { label: 'Heat Output', pct: 85, color: 'bg-teal-600' }
+                ],
+                disorders: [
+                    { name: 'มวลกล้ามเนื้อน้อย', tag: 'SARCOPENIA' },
+                    { name: 'ปวดกล้ามเนื้อพังผืด', tag: 'MPS' },
+                    { name: 'กล้ามเนื้อฉีกขาด', tag: 'MUSCLE STRAIN' }
+                ],
+                careChips: ['ฝึกแรงต้าน 2–3 วัน/wk', 'โปรตีนเพียงพอ', 'วอร์ม & ยืดเหยียด', 'เกลือแร่สมดุล'],
+                organs: [
+                    {
+                        id: 'pectorals-deltoids',
+                        name: 'อกและหัวไหล่',
+                        latin: 'PECTORALIS & DELTOID',
+                        tags: ['หุบ-หมุนแขน', 'ยก-กางไหล่', 'ช่วงบน'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M8 15 H28 V24 H8 Z" rx="4" fill="#FB7185"/><circle cx="7" cy="17" r="4" fill="#818CF8"/><circle cx="29" cy="17" r="4" fill="#818CF8"/></svg>`,
+                        svgMarkup: `
+                            <path d="M124,142 Q142,136 158,145 L158,176 Q138,180 124,166 Z" fill="#E11D48" stroke="#881337" stroke-width="1.4"/>
+                            <path d="M196,142 Q178,136 162,145 L162,176 Q182,180 196,166 Z" fill="#E11D48" stroke="#881337" stroke-width="1.4"/>
+                            <ellipse cx="110" cy="146" rx="12" ry="16" transform="rotate(20 110 146)" fill="#4F46E5" stroke="#312E81" stroke-width="1.4"/>
+                            <ellipse cx="210" cy="146" rx="12" ry="16" transform="rotate(-20 210 146)" fill="#4F46E5" stroke="#312E81" stroke-width="1.4"/>
+                        `
+                    },
+                    {
+                        id: 'abdominals-biceps',
+                        name: 'หน้าท้องและแขน',
+                        latin: 'ABDOMINIS & BICEPS',
+                        tags: ['แกนกลางลำตัว', 'งอข้อศอก', 'พยุงลำตัว'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><rect x="14" y="8" width="8" height="20" rx="3" fill="#F43F5E"/><ellipse cx="8" cy="18" rx="4" ry="8" fill="#FB7185"/><ellipse cx="28" cy="18" rx="4" ry="8" fill="#FB7185"/></svg>`,
+                        svgMarkup: `
+                            <rect x="142" y="184" width="15" height="62" rx="5" fill="#F43F5E" stroke="#881337" stroke-width="1.4"/>
+                            <rect x="163" y="184" width="15" height="62" rx="5" fill="#F43F5E" stroke="#881337" stroke-width="1.4"/>
+                            <ellipse cx="94" cy="192" rx="8" ry="20" transform="rotate(16 94 192)" fill="#E11D48" stroke="#881337" stroke-width="1.4"/>
+                            <ellipse cx="226" cy="192" rx="8" ry="20" transform="rotate(-16 226 192)" fill="#E11D48" stroke="#881337" stroke-width="1.4"/>
+                        `
+                    },
+                    {
+                        id: 'quadriceps',
+                        name: 'ต้นขาและน่อง',
+                        latin: 'QUADRICEPS',
+                        tags: ['เหยียดเข่า', 'เดิน-วิ่ง-กระโดด', 'กล้ามเนื้อมัดใหญ่'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><ellipse cx="12" cy="18" rx="5" ry="11" fill="#F43F5E"/><ellipse cx="24" cy="18" rx="5" ry="11" fill="#F43F5E"/></svg>`,
+                        svgMarkup: `
+                            <ellipse cx="136" cy="335" rx="14" ry="42" transform="rotate(6 136 335)" fill="#E11D48" stroke="#881337" stroke-width="1.4"/>
+                            <ellipse cx="184" cy="335" rx="14" ry="42" transform="rotate(-6 184 335)" fill="#E11D48" stroke="#881337" stroke-width="1.4"/>
+                            <ellipse cx="122" cy="422" rx="10" ry="30" transform="rotate(5 122 422)" fill="#4F46E5" stroke="#312E81" stroke-width="1.4"/>
+                            <ellipse cx="198" cy="422" rx="10" ry="30" transform="rotate(-5 198 422)" fill="#4F46E5" stroke="#312E81" stroke-width="1.4"/>
+                        `
+                    }
+                ]
+            },
+            {
+                id: 'endocrine',
+                code: 'SYS // 07',
+                name: 'ระบบต่อมไร้ท่อ',
+                enName: 'ENDOCRINE',
+                accentGradient: 'from-cyan-600 to-indigo-600',
+                iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><circle cx="7" cy="16" r="2.5"/><circle cx="17" cy="16" r="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8.5v3.5m0 0l-3.5 2.5M12 12l3.5 2.5"/></svg>`,
+                schematicSvg: `<svg viewBox="0 0 100 50" class="w-full h-full"><circle cx="22" cy="25" r="7" fill="#0891B2"/><path d="M29,25 H71" stroke="#4F46E5" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="78" cy="25" r="8" fill="#0D9488"/></svg>`,
+                roleChips: ['หลั่งฮอร์โมน', 'คุมเมแทบอลิซึม', 'รักษาสมดุลภายใน'],
+                metrics: [
+                    { label: 'MAJOR GLANDS', value: '8 Glands', pct: 88 },
+                    { label: 'TRANSPORT', value: 'Bloodstream', pct: 95 },
+                    { label: 'FEEDBACK', value: 'Negative Loop', pct: 90 }
+                ],
+                keyChips: [
+                    { title: 'Metabolism', tag: 'คุมอัตราเผาผลาญพลังงาน' },
+                    { title: 'Glucose Balance', tag: 'คุมระดับน้ำตาลในเลือด' },
+                    { title: 'Growth & Stress', tag: 'การเจริญเติบโตและตอบสนองเครียด' },
+                    { title: 'Homeostasis', tag: 'สมดุลน้ำ เกลือแร่ แคลเซียม' }
+                ],
+                flowSteps: [
+                    { step: '01', label: 'รับสัญญาณสมดุล', sub: 'Hypothalamus' },
+                    { step: '02', label: 'หลั่งฮอร์โมน', sub: 'เข้าสู่กระแสเลือด' },
+                    { step: '03', label: 'จับตัวรับเป้าหมาย', sub: 'Target Receptors' }
+                ],
+                bars: [
+                    { label: 'Metabolic Control', pct: 92, color: 'bg-teal-600' },
+                    { label: 'Feedback Precision', pct: 89, color: 'bg-indigo-600' }
+                ],
+                disorders: [
+                    { name: 'โรคเบาหวาน', tag: 'DIABETES MELLITUS' },
+                    { name: 'ภาวะไทรอยด์เป็นพิษ / ต่ำ', tag: 'THYROID DISORDER' },
+                    { name: 'กลุ่มอาการคุชชิง', tag: 'CUSHING SYNDROME' }
+                ],
+                careChips: ['ลดน้ำตาลขัดสี', 'นอนเป็นเวลา', 'จัดการความเครียด', 'ตรวจระดับน้ำตาลและไทรอยด์'],
+                organs: [
+                    {
+                        id: 'thyroid',
+                        name: 'ต่อมไทรอยด์',
+                        latin: 'GLANDULA THYROIDEA',
+                        tags: ['หลั่ง T3 & T4', 'คุมเผาผลาญ', 'ใช้ไอโอดีน'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M10 13 C14 13 16 17 18 17 C20 17 22 13 26 13 C28 18 26 24 21 23 C19 22 17 22 15 23 C10 24 8 18 10 13 Z" fill="#06B6D4"/></svg>`,
+                        svgMarkup: `
+                            <path d="M148,108 C153,108 156,113 160,113 C164,113 167,108 172,108 C175,114 172,122 165,120 C162,119 158,119 155,120 C148,122 145,114 148,108 Z" fill="#0891B2" stroke="#164E63" stroke-width="1.6"/>
+                        `
+                    },
+                    {
+                        id: 'adrenal-glands',
+                        name: 'ต่อมหมวกไต',
+                        latin: 'GLANDULAE SUPRARENALES',
+                        tags: ['หลั่ง Cortisol', 'หลั่ง Adrenaline', 'ตอบสนองความเครียด'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M9 22 Q13 13 17 22 Z" fill="#6366F1"/><path d="M19 22 Q23 13 27 22 Z" fill="#6366F1"/></svg>`,
+                        svgMarkup: `
+                            <path d="M134,232 Q140,222 146,232 Z" fill="#4F46E5" stroke="#312E81" stroke-width="1.5"/>
+                            <path d="M174,232 Q180,222 186,232 Z" fill="#4F46E5" stroke="#312E81" stroke-width="1.5"/>
+                        `
+                    },
+                    {
+                        id: 'pancreas-islets',
+                        name: 'ตับอ่อน (ไอส์เลต)',
+                        latin: 'PANCREAS',
+                        tags: ['หลั่ง Insulin', 'หลั่ง Glucagon', 'คุมน้ำตาลในเลือด'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M8 21 C12 15 24 15 28 19 C25 24 14 25 8 21 Z" fill="#14B8A6"/></svg>`,
+                        svgMarkup: `
+                            <path d="M144,228 C154,222 174,223 182,229 C175,236 154,236 144,228 Z" fill="#0D9488" stroke="#115E59" stroke-width="1.6"/>
+                        `
+                    }
+                ]
+            },
+            {
+                id: 'reproductive',
+                code: 'SYS // 08',
+                name: 'ระบบสืบพันธุ์',
+                enName: 'REPRODUCTIVE',
+                accentGradient: 'from-violet-600 to-teal-600',
+                iconSvg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="9" cy="14" r="4"/><circle cx="15" cy="10" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M18 7l3-3m0 0h-3m3 0v3M9 18v3m-2-1.5h4"/></svg>`,
+                schematicSvg: `<svg viewBox="0 0 100 50" class="w-full h-full"><circle cx="50" cy="11" r="5" fill="#4F46E5"/><path d="M50,16 V31 L34,39 M50,31 L66,39" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="31" cy="40" r="5" fill="#7C3AED"/><circle cx="69" cy="40" r="5" fill="#7C3AED"/></svg>`,
+                roleChips: ['สร้างเซลล์สืบพันธุ์', 'ผลิตฮอร์โมนเพศ', 'ดำรงเผ่าพันธุ์'],
+                metrics: [
+                    { label: 'CHROMOSOMES', value: '23 (n) Haploid', pct: 84 },
+                    { label: 'HORMONE AXIS', value: 'HPG Loop', pct: 92 },
+                    { label: 'OVARIAN CYCLE', value: '~28 Days', pct: 78 }
+                ],
+                keyChips: [
+                    { title: 'Gametogenesis', tag: 'สร้างอสุจิและเซลล์ไข่ (Meiosis)' },
+                    { title: 'Sex Hormones', tag: 'Estrogen, Progesterone, Testosterone' },
+                    { title: 'Fertilization', tag: 'การปฏิสนธิและการฝังตัว' },
+                    { title: 'Secondary Traits', tag: 'พัฒนาลักษณะทางเพศเมื่อเข้าสู่วัยรุ่น' }
+                ],
+                flowSteps: [
+                    { step: '01', label: 'สั่งการจากสมอง', sub: 'GnRH → FSH / LH' },
+                    { step: '02', label: 'อวัยวะเพศทำงาน', sub: 'สร้างเซลล์ + ฮอร์โมน' },
+                    { step: '03', label: 'ป้อนกลับสมดุล', sub: 'Negative Feedback' }
+                ],
+                bars: [
+                    { label: 'Endocrine Regulation', pct: 91, color: 'bg-indigo-600' },
+                    { label: 'Gamete Maturation', pct: 86, color: 'bg-teal-600' }
+                ],
+                disorders: [
+                    { name: 'ภาวะถุงน้ำรังไข่หลายใบ', tag: 'PCOS' },
+                    { name: 'เยื่อบุโพรงมดลูกเจริญผิดที่', tag: 'ENDOMETRIOSIS' },
+                    { name: 'ต่อมลูกหมากโต', tag: 'BPH' }
+                ],
+                careChips: ['สุขอนามัยจุดซ่อนเร้น', 'วัคซีน HPV', 'ตรวจคัดกรองประจำปี', 'พักผ่อนลดความเครียด'],
+                organs: [
+                    {
+                        id: 'hpg-axis',
+                        name: 'ต่อมใต้สมอง (แกน HPG)',
+                        latin: 'HYPOPHYSIS',
+                        tags: ['หลั่ง FSH & LH', 'กระตุ้นรังไข่/อัณฑะ', 'ควบคุมรอบเดือน'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><circle cx="18" cy="14" r="6" fill="#818CF8"/><path d="M18 20 V30" stroke="#2DD4BF" stroke-width="2.4" stroke-dasharray="3 2"/></svg>`,
+                        svgMarkup: `
+                            <circle cx="160" cy="64" r="7.5" fill="#4F46E5" stroke="#312E81" stroke-width="1.8"/>
+                            <path d="M160,72 L160,296" fill="none" stroke="#6366F1" stroke-width="1.8" stroke-dasharray="4 4"/>
+                        `
+                    },
+                    {
+                        id: 'uterus-tract',
+                        name: 'มดลูกและท่อนำไข่',
+                        latin: 'UTERUS & TUBES',
+                        tags: ['รองรับการฝังตัว', 'เยื่อบุโพรงมดลูก', 'ท่อนำไข่ปฏิสนธิ'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M9 12 Q18 16 27 12 L22 25 Q18 28 14 25 Z" fill="#7C3AED"/></svg>`,
+                        svgMarkup: `
+                            <path d="M144,292 Q160,286 176,292 L169,314 Q160,319 151,314 Z" fill="#7C3AED" stroke="#4C1D95" stroke-width="1.6"/>
+                            <path d="M144,292 Q132,286 126,294 M176,292 Q188,286 194,294" fill="none" stroke="#0D9488" stroke-width="2.4" stroke-linecap="round"/>
+                        `
+                    },
+                    {
+                        id: 'gonads',
+                        name: 'รังไข่ / อัณฑะ',
+                        latin: 'OVARIA / TESTES',
+                        tags: ['สร้างเซลล์สืบพันธุ์', 'ผลิตฮอร์โมนเพศ', 'ต่อมเพศหลัก'],
+                        miniSvg: `<svg viewBox="0 0 36 36" class="w-7 h-7"><ellipse cx="12" cy="19" rx="5" ry="7" fill="#14B8A6"/><ellipse cx="24" cy="19" rx="5" ry="7" fill="#14B8A6"/></svg>`,
+                        svgMarkup: `
+                            <ellipse cx="126" cy="298" rx="6.5" ry="9" fill="#0D9488" stroke="#115E59" stroke-width="1.6"/>
+                            <ellipse cx="194" cy="298" rx="6.5" ry="9" fill="#0D9488" stroke="#115E59" stroke-width="1.6"/>
+                            <ellipse cx="152" cy="328" rx="5.5" ry="7.5" fill="#14B8A6" fill-opacity="0.85" stroke="#115E59" stroke-width="1.4"/>
+                            <ellipse cx="168" cy="328" rx="5.5" ry="7.5" fill="#14B8A6" fill-opacity="0.85" stroke="#115E59" stroke-width="1.4"/>
+                        `
+                    }
+                ]
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                question: 'หัวใจห้องใดสูบฉีดเลือดไปเลี้ยงทั่วร่างกาย?',
+                options: ['ห้องล่างซ้าย', 'ห้องบนขวา', 'ห้องล่างขวา', 'ห้องบนซ้าย'],
+                correctIndex: 0,
+                hint: 'Left Ventricle ผนังหนาสุด สูบฉีดสู่ Aorta'
+            },
+            {
+                question: 'การแลกเปลี่ยนก๊าซ O₂ และ CO₂ เกิดขึ้นที่ใด?',
+                options: ['หลอดลมคอ', 'ถุงลมปอด', 'กล่องเสียง', 'หลอดอาหาร'],
+                correctIndex: 1,
+                hint: 'Alveoli ผนังบางติดหลอดเลือดฝอย'
+            },
+            {
+                question: 'อวัยวะใดดูดซึมสารอาหารหลักเข้าสู่ร่างกาย?',
+                options: ['กระเพาะอาหาร', 'ลำไส้ใหญ่', 'ลำไส้เล็ก', 'หลอดอาหาร'],
+                correctIndex: 2,
+                hint: 'Small Intestine มี Villi เพิ่มพื้นที่ผิว'
+            },
+            {
+                question: 'โครงกระดูกผู้ใหญ่มีกี่ชิ้น?',
+                options: ['180 ชิ้น', '206 ชิ้น', '230 ชิ้น', '260 ชิ้น'],
+                correctIndex: 1,
+                hint: 'แกนกลาง 80 + รยางค์ 126 = 206 ชิ้น'
+            },
+            {
+                question: 'โปรตีนคู่ใดทำงานร่วมกันในการหดตัวของกล้ามเนื้อ?',
+                options: ['Actin & Myosin', 'Collagen & Elastin', 'Albumin & Globulin', 'Insulin & Glucagon'],
+                correctIndex: 0,
+                hint: 'Sliding Filament ใช้ ATP ร่วมกับ Ca²⁺'
+            },
+            {
+                question: 'ฮอร์โมนคู่ใดจากต่อมใต้สมองส่วนหน้าทำหน้าที่กระตุ้นการทำงานของรังไข่และอัณฑะ?',
+                options: ['FSH & LH', 'Insulin & Glucagon', 'TSH & ACTH', 'Oxytocin & ADH'],
+                correctIndex: 0,
+                hint: 'FSH และ LH ควบคุมการสร้างเซลล์สืบพันธุ์และฮอร์โมนเพศในแกน HPG'
+            }
+        ];
+
+        let currentSystemId = 'circulatory';
+        let activeOrganId = null;
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let isMotionPlaying = true;
+        let heartBpm = 72;
+        let impulseBoostCounter = 0;
+        let muscleFlexActive = true;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReduced) {
+                isMotionPlaying = false;
+                document.documentElement.classList.add('motion-paused');
+            }
+            renderSystemSelector();
+            selectSystem('circulatory');
+            setupSearch();
+            renderQuizQuestion();
+            syncMotionToggleUi();
+            window.addEventListener('resize', () => {
+                updateSystemSlidingIndicator();
+                const currentTab = document.querySelector('.content-tab-btn.font-semibold');
+                if (currentTab) {
+                    const key = currentTab.id.replace('tab-btn-', '');
+                    updateContentSlidingIndicator(key);
+                }
+            });
+        });
+
+        function toggleMotionPlayback() {
+            isMotionPlaying = !isMotionPlaying;
+            document.documentElement.classList.toggle('motion-paused', !isMotionPlaying);
+            syncMotionToggleUi();
+        }
+
+        function syncMotionToggleUi() {
+            const dot = document.getElementById('motionStatusDot');
+            const label = document.getElementById('motionToggleLabel');
+            if (!dot || !label) return;
+            if (isMotionPlaying) {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse';
+                label.textContent = 'MOTION ON';
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+                label.textContent = 'PAUSED';
+            }
+        }
+
+        function renderSystemMotionLayer(system) {
+            const physLayer = document.getElementById('svgPhysiologyLayer');
+            const ctrlLabel = document.getElementById('motionModeLabel');
+            const ctrlBtns = document.getElementById('motionActionButtons');
+            if (!physLayer || !ctrlLabel || !ctrlBtns) return;
+
+            if (system.id === 'circulatory') {
+                const beatDuration = (60 / heartBpm).toFixed(2);
+                ctrlLabel.textContent = `HEARTBEAT • ${heartBpm} BPM`;
+                ctrlBtns.innerHTML = `
+                    <button onclick="adjustHeartBpm(-12)" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition">-12</button>
+                    <button onclick="adjustHeartBpm(12)" class="px-2 py-0.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition">+12</button>
+                `;
+                physLayer.innerHTML = `
+                    <path d="M163,156 C163,142 152,142 152,154 M160,152 L160,94 M160,145 L112,165 L85,235 M160,145 L208,165 L235,235 M163,198 L163,290 L135,440 M163,290 L190,440"
+                          fill="none" stroke="#FDA4AF" stroke-width="2" stroke-dasharray="6 12"
+                          style="animation: flowDash ${beatDuration}s linear infinite;"/>
+                    <g style="transform-origin: 164px 175px; animation: lubDubPulse ${beatDuration}s ease-in-out infinite;">
+                        <circle cx="164" cy="175" r="24" fill="none" stroke="#F43F5E" stroke-width="1.2" opacity="0.45"/>
+                    </g>
+                `;
+            } else if (system.id === 'nervous') {
+                ctrlLabel.textContent = impulseBoostCounter > 0 ? `IMPULSE #${impulseBoostCounter} ACTIVE` : 'AXON SIGNAL • READY';
+                ctrlBtns.innerHTML = `
+                    <button onclick="triggerNerveImpulse()" class="px-2.5 py-0.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition">FIRE PULSE</button>
+                `;
+                const speedSec = impulseBoostCounter > 0 ? '0.9s' : '2.2s';
+                physLayer.innerHTML = `
+                    <path d="M160,48 L160,275 L122,340 L108,455 M160,275 L198,340 L212,455 M160,138 L104,164 L72,252 M160,138 L216,164 L248,252"
+                          fill="none" stroke="#38BDF8" stroke-width="2.6" stroke-dasharray="14 28"
+                          style="animation: nerveSignalMove ${speedSec} linear infinite;"/>
+                `;
+            } else if (system.id === 'respiratory') {
+                ctrlLabel.textContent = 'BREATH CYCLE • O₂ / CO₂';
+                ctrlBtns.innerHTML = `
+                    <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200">INHALE / EXHALE</span>
+                `;
+                physLayer.innerHTML = `
+                    <g style="transform-origin: 160px 178px; animation: lungBreath 3.6s ease-in-out infinite;">
+                        <ellipse cx="160" cy="178" rx="44" ry="30" fill="none" stroke="#14B8A6" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.65"/>
+                    </g>
+                    <g style="animation: diaphragmMove 3.6s ease-in-out infinite;">
+                        <path d="M122,213 Q160,199 198,213" fill="none" stroke="#2DD4BF" stroke-width="2" opacity="0.8"/>
+                    </g>
+                    <circle cx="136" cy="176" r="2.5" fill="#0D9488">
+                        <animate attributeName="cx" values="136;156;136" dur="3.6s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="184" cy="176" r="2.5" fill="#4F46E5">
+                        <animate attributeName="cx" values="184;164;184" dur="3.6s" repeatCount="indefinite"/>
+                    </circle>
+                `;
+            } else if (system.id === 'digestive') {
+                ctrlLabel.textContent = 'PERISTALSIS • GI WAVE';
+                ctrlBtns.innerHTML = `
+                    <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">WAVE MOTION</span>
+                `;
+                physLayer.innerHTML = `
+                    <g style="transform-origin: 160px 255px; animation: peristalsisWave 2.6s ease-in-out infinite;">
+                        <path d="M142,254 Q160,248 176,256 Q142,264 176,270" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="5 8" style="animation: flowDash 2.2s linear infinite;"/>
+                    </g>
+                `;
+            } else if (system.id === 'skeletal') {
+                ctrlLabel.textContent = 'AXIS & JOINTS • 206 BONES';
+                ctrlBtns.innerHTML = `
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">ALIGN SCAN</span>
+                `;
+                physLayer.innerHTML = `
+                    <g style="animation: skeletonAlignGlow 2.4s ease-in-out infinite;">
+                        <circle cx="160" cy="132" r="5" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+                        <circle cx="122" cy="135" r="4.5" fill="none" stroke="#0D9488" stroke-width="1.8"/>
+                        <circle cx="198" cy="135" r="4.5" fill="none" stroke="#0D9488" stroke-width="1.8"/>
+                        <circle cx="138" cy="284" r="5" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+                        <circle cx="182" cy="284" r="5" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+                    </g>
+                `;
+            } else if (system.id === 'muscular') {
+                ctrlLabel.textContent = muscleFlexActive ? 'FIBER TENSION • FLEXING' : 'FIBER TENSION • RELAXED';
+                ctrlBtns.innerHTML = `
+                    <button onclick="toggleMuscleFlex()" class="px-2.5 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white transition">TOGGLE FLEX</button>
+                `;
+                physLayer.innerHTML = `
+                    <g style="transform-origin: 160px 160px; animation: ${muscleFlexActive ? 'muscleFlex 1.8s ease-in-out infinite' : 'none'};">
+                        <line x1="128" y1="158" x2="154" y2="158" stroke="#FDA4AF" stroke-width="2" stroke-dasharray="3 3"/>
+                        <line x1="166" y1="158" x2="192" y2="158" stroke="#FDA4AF" stroke-width="2" stroke-dasharray="3 3"/>
+                    </g>
+                `;
+            } else if (system.id === 'endocrine') {
+                ctrlLabel.textContent = 'HORMONE STREAM • HOMEOSTASIS';
+                ctrlBtns.innerHTML = `
+                    <span class="px-2 py-0.5 rounded-md bg-cyan-50 text-cyan-700 border border-cyan-200">FEEDBACK LOOP</span>
+                `;
+                physLayer.innerHTML = `
+                    <path d="M160,64 L160,114 L163,228 L140,230 M163,228 L180,230" fill="none" stroke="#22D3EE" stroke-width="2.2" stroke-dasharray="5 9" style="animation: flowDash 2.2s linear infinite;"/>
+                    <circle cx="160" cy="114" r="14" fill="none" stroke="#0891B2" stroke-width="1.3" class="radar-pulse"/>
+                    <circle cx="163" cy="228" r="14" fill="none" stroke="#0D9488" stroke-width="1.3" class="radar-pulse"/>
+                `;
+            } else if (system.id === 'reproductive') {
+                ctrlLabel.textContent = 'HPG AXIS • FSH / LH SIGNAL';
+                ctrlBtns.innerHTML = `
+                    <span class="px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200">ENDOCRINE LOOP</span>
+                `;
+                physLayer.innerHTML = `
+                    <path d="M160,68 L160,296 L126,298 M160,296 L194,298" fill="none" stroke="#A78BFA" stroke-width="2.2" stroke-dasharray="6 10" style="animation: flowDash 2.4s linear infinite;"/>
+                    <circle cx="160" cy="64" r="12" fill="none" stroke="#6366F1" stroke-width="1.3" class="radar-pulse"/>
+                    <circle cx="126" cy="298" r="11" fill="none" stroke="#14B8A6" stroke-width="1.3" class="radar-pulse"/>
+                    <circle cx="194" cy="298" r="11" fill="none" stroke="#14B8A6" stroke-width="1.3" class="radar-pulse"/>
+                `;
+            }
+        }
+
+        function adjustHeartBpm(delta) {
+            heartBpm = Math.min(144, Math.max(48, heartBpm + delta));
+            const system = bodySystemsData.find(s => s.id === currentSystemId);
+            if (system) renderSystemMotionLayer(system);
+        }
+
+        function triggerNerveImpulse() {
+            impulseBoostCounter++;
+            const system = bodySystemsData.find(s => s.id === currentSystemId);
+            if (system) renderSystemMotionLayer(system);
+            setTimeout(() => {
+                impulseBoostCounter = Math.max(0, impulseBoostCounter - 1);
+                if (currentSystemId === 'nervous' && system) {
+                    renderSystemMotionLayer(system);
+                }
+            }, 1800);
+        }
+
+        function toggleMuscleFlex() {
+            muscleFlexActive = !muscleFlexActive;
+            const system = bodySystemsData.find(s => s.id === currentSystemId);
+            if (system) renderSystemMotionLayer(system);
+        }
+
+        function updateSystemSlidingIndicator() {
+            const track = document.getElementById('systemSlidingTrack');
+            if (!track) return;
+            track.style.display = 'none';
+        }
+
+        function updateContentSlidingIndicator(tabKey) {
+            const pill = document.getElementById('contentSlidingPill');
+            const btn = document.getElementById(`tab-btn-${tabKey}`);
+            if (!pill || !btn) return;
+            pill.style.width = `${btn.offsetWidth}px`;
+            pill.style.transform = `translateX(${btn.offsetLeft - 6}px)`;
+        }
+
+        function renderSystemSelector() {
+            const container = document.getElementById('systemSelectorGrid');
+            container.innerHTML = bodySystemsData.map(sys => {
+                const isActive = sys.id === currentSystemId;
+                return `
+                    <button
+                        onclick="selectSystem('${sys.id}')"
+                        class="system-pill-btn tactile-pill relative z-10 group shrink-0 min-w-[165px] lg:min-w-0 flex items-center gap-2.5 p-3 rounded-2xl border text-left ${
+                            isActive
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                            : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200 hover:border-slate-300'
+                        }"
+                    >
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                            isActive
+                            ? `bg-gradient-to-br ${sys.accentGradient} text-white`
+                            : 'bg-slate-100 text-slate-600 group-hover:text-indigo-600 group-hover:bg-indigo-50'
+                        }">
+                            ${sys.iconSvg}
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-mono uppercase tracking-wider block ${isActive ? 'text-teal-300' : 'text-slate-400'}">${sys.code}</span>
+                            <div class="font-bold text-xs sm:text-sm truncate">${sys.name}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectSystem(systemId, targetOrganId = null) {
+            currentSystemId = systemId;
+            const system = bodySystemsData.find(s => s.id === systemId);
+            if (!system) return;
+
+            renderSystemSelector();
+            renderSystemMotionLayer(system);
+
+            document.getElementById('activeSystemBadge').textContent = `${system.code} • ${system.enName}`;
+
+            const iconBox = document.getElementById('detailIconBox');
+            iconBox.className = `w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0 bg-gradient-to-br ${system.accentGradient}`;
+            iconBox.innerHTML = system.iconSvg;
+
+            document.getElementById('detailTitle').textContent = system.name;
+            document.getElementById('detailSubtitle').textContent = system.enName;
+            document.getElementById('detailRoleChips').innerHTML = system.roleChips.map(r => `
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/80">${r}</span>
+            `).join('');
+
+            document.getElementById('detailSchematicBox').innerHTML = system.schematicSvg;
+
+            document.getElementById('detailMetricsGrid').innerHTML = system.metrics.map(m => `
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <span class="text-[10px] font-mono font-semibold text-slate-400 block">${m.label}</span>
+                    <div class="text-sm sm:text-base font-extrabold font-mono text-slate-900 mt-0.5">${m.value}</div>
+                    <div class="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden mt-2">
+                        <div class="h-full bg-gradient-to-r from-teal-500 to-indigo-600 rounded-full" style="width: ${m.pct}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('detailKeyChips').innerHTML = system.keyChips.map(k => `
+                <div class="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm font-bold text-slate-900 font-mono">${k.title}</span>
+                    <span class="text-[11px] text-slate-500 font-thai text-right">${k.tag}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('detailFlowBadges').innerHTML = system.flowSteps.map((f, idx) => `
+                <div class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-50 to-white border border-slate-200/90 relative">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono text-[10px] font-bold">${f.step}</span>
+                        ${idx < system.flowSteps.length - 1 ? `<span class="text-[10px] font-mono text-indigo-500 font-bold">→</span>` : `<span class="text-[10px] font-mono text-teal-600 font-bold">DONE</span>`}
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-900">${f.label}</div>
+                    <div class="text-[11px] text-slate-500 font-mono mt-0.5">${f.sub}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('detailMiniBars').innerHTML = system.bars.map(b => `
+                <div>
+                    <div class="flex justify-between text-[11px] font-mono mb-1">
+                        <span class="text-slate-600 font-medium">${b.label}</span>
+                        <span class="text-slate-900 font-bold">${b.pct}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full ${b.color} rounded-full transition-all duration-500" style="width: ${b.pct}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('detailOrgansGrid').innerHTML = system.organs.map(org => `
+                <div onclick="inspectOrgan('${org.id}', true)" class="tactile-pill cursor-pointer p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/90 hover:border-indigo-300 transition">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center">
+                            ${org.miniSvg}
+                        </div>
+                        <span class="text-[10px] font-mono font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">${org.latin}</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 mb-2">${org.name}</div>
+                    <div class="flex flex-wrap gap-1">
+                        ${org.tags.map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200/80">${t}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('detailDisordersGrid').innerHTML = system.disorders.map(d => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                    <span class="text-xs sm:text-sm font-bold text-slate-900">${d.name}</span>
+                    <span class="text-[10px] font-mono font-semibold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200/80">${d.tag}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('detailCareChips').innerHTML = system.careChips.map(c => `
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-teal-50/80 text-teal-800 border border-teal-200/80">${c}</span>
+            `).join('');
+
+            renderBodySvg(system);
+            const initialOrgan = targetOrganId || (system.organs[0] && system.organs[0].id);
+            if (initialOrgan) {
+                inspectOrgan(initialOrgan);
+            }
+        }
+
+        function switchContentTab(tabKey) {
+            updateContentSlidingIndicator(tabKey);
+            document.querySelectorAll('.content-tab-btn').forEach(btn => {
+                btn.classList.remove('text-slate-900', 'font-semibold');
+                btn.classList.add('text-slate-600', 'font-medium');
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabKey}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'font-medium');
+                activeBtn.classList.add('text-slate-900', 'font-semibold');
+            }
+
+            document.querySelectorAll('.content-tab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            const activePanel = document.getElementById(`tab-panel-${tabKey}`);
+            if (activePanel) {
+                activePanel.classList.remove('hidden');
+                activePanel.classList.remove('fade-up');
+                void activePanel.offsetWidth;
+                activePanel.classList.add('fade-up');
+            }
+        }
+
+        function renderBodySvg(system) {
+            const svgLayer = document.getElementById('svgOrganLayer');
+            const quickPills = document.getElementById('organQuickPills');
+
+            svgLayer.innerHTML = system.organs.map(org => `
+                <g
+                    id="svg-organ-${org.id}"
+                    class="organ-hotspot"
+                    onclick="inspectOrgan('${org.id}')"
+                    onmouseenter="inspectOrgan('${org.id}')"
+                >
+                    ${org.svgMarkup}
+                </g>
+            `).join('');
+
+            quickPills.innerHTML = system.organs.map(org => `
+                <button
+                    onclick="inspectOrgan('${org.id}')"
+                    id="pill-organ-${org.id}"
+                    class="organ-pill tactile-pill px-3 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:border-slate-900"
+                >
+                    ${org.name}
+                </button>
+            `).join('');
+        }
+
+        function updateOrganCallout(organId) {
+            const calloutLayer = document.getElementById('svgCalloutLayer');
+            const activeEl = document.getElementById(`svg-organ-${organId}`);
+            if (!calloutLayer || !activeEl) return;
+            const box = activeEl.getBBox();
+            const cx = box.x + box.width / 2;
+            const cy = box.y + box.height / 2;
+            const targetX = cx < 160 ? 34 : 286;
+            const targetY = Math.max(46, Math.min(460, cy));
+
+            calloutLayer.innerHTML = `
+                <line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${targetX}" y2="${targetY.toFixed(1)}" stroke="#4F46E5" stroke-width="1.3" stroke-dasharray="3 2" opacity="0.8"/>
+                <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="none" stroke="#4F46E5" stroke-width="1.5" class="radar-pulse"/>
+                <circle cx="${targetX}" cy="${targetY.toFixed(1)}" r="3.5" fill="#0D9488"/>
+            `;
+        }
+
+        function inspectOrgan(organId, scrollToSvg = false) {
+            const system = bodySystemsData.find(s => s.id === currentSystemId);
+            if (!system) return;
+            const organ = system.organs.find(o => o.id === organId);
+            if (!organ) return;
+
+            activeOrganId = organId;
+
+            document.getElementById('organMiniDiagram').innerHTML = organ.miniSvg;
+            document.getElementById('organTag').textContent = `ORGAN • ${system.enName}`;
+            document.getElementById('organName').textContent = organ.name;
+            document.getElementById('organLatin').textContent = organ.latin;
+            document.getElementById('organBulletTags').innerHTML = organ.tags.map(t => `
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/10 text-slate-200 border border-white/10">${t}</span>
+            `).join('');
+
+            document.querySelectorAll('.organ-hotspot').forEach(el => {
+                el.classList.remove('active');
+                el.style.opacity = '0.48';
+            });
+            const activeSvgEl = document.getElementById(`svg-organ-${organId}`);
+            if (activeSvgEl) {
+                activeSvgEl.classList.add('active');
+                activeSvgEl.style.opacity = '1';
+            }
+            updateOrganCallout(organId);
+
+            document.querySelectorAll('.organ-pill').forEach(btn => {
+                btn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
+                btn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+            });
+            const activePill = document.getElementById(`pill-organ-${organId}`);
+            if (activePill) {
+                activePill.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+                activePill.classList.add('bg-slate-900', 'text-white', 'border-slate-900');
+            }
+
+            if (scrollToSvg) {
+                document.getElementById('bodySvg')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            const inspectorCard = document.getElementById('organInspectorCard');
+            if (inspectorCard) {
+                inspectorCard.classList.remove('fade-up');
+                void inspectorCard.offsetWidth;
+                inspectorCard.classList.add('fade-up');
+            }
+        }
+
+        function setupSearch() {
+            const input = document.getElementById('searchInput');
+            const resultsBox = document.getElementById('searchResultsBox');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const shortcutHint = document.getElementById('shortcutHint');
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === '/' && document.activeElement !== input) {
+                    e.preventDefault();
+                    input.focus();
+                } else if (e.key === 'Escape' && document.activeElement === input) {
+                    resultsBox.classList.add('hidden');
+                    input.blur();
+                }
+            });
+
+            input.addEventListener('input', (e) => {
+                const query = e.target.value.trim().toLowerCase();
+                if (!query) {
+                    resultsBox.classList.add('hidden');
+                    clearBtn.classList.add('hidden');
+                    shortcutHint.classList.remove('hidden');
+                    return;
+                }
+
+                clearBtn.classList.remove('hidden');
+                shortcutHint.classList.add('hidden');
+                const matches = [];
+
+                bodySystemsData.forEach(sys => {
+                    if (sys.name.toLowerCase().includes(query) || sys.enName.toLowerCase().includes(query)) {
+                        matches.push({
+                            badge: sys.code,
+                            title: sys.name,
+                            sub: sys.enName,
+                            systemId: sys.id,
+                            organId: null
+                        });
+                    }
+                    sys.organs.forEach(org => {
+                        if (org.name.toLowerCase().includes(query) || org.latin.toLowerCase().includes(query) || org.tags.some(t => t.toLowerCase().includes(query))) {
+                            matches.push({
+                                badge: `ORGAN • ${sys.enName}`,
+                                title: org.name,
+                                sub: org.tags.join(' • '),
+                                systemId: sys.id,
+                                organId: org.id
+                            });
+                        }
+                    });
+                });
+
+                if (matches.length === 0) {
+                    resultsBox.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">ไม่พบรายการที่ตรงกับ "${e.target.value}"</div>`;
+                } else {
+                    resultsBox.innerHTML = matches.map(m => `
+                        <button
+                            onclick="handleSearchResultClick('${m.systemId}', ${m.organId ? `'${m.organId}'` : 'null'})"
+                            class="w-full text-left px-4 py-2.5 hover:bg-slate-50 border-b border-slate-100 last:border-0 transition flex items-center justify-between gap-3"
+                        >
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-mono font-semibold text-indigo-600">${m.badge}</span>
+                                <div class="font-bold text-sm text-slate-900 truncate">${m.title}</div>
+                                <div class="text-[11px] text-slate-500 truncate">${m.sub}</div>
+                            </div>
+                            <span class="text-[11px] font-mono font-semibold text-teal-600 shrink-0">VIEW</span>
+                        </button>
+                    `).join('');
+                }
+                resultsBox.classList.remove('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !resultsBox.contains(e.target)) {
+                    resultsBox.classList.add('hidden');
+                }
+            });
+        }
+
+        function quickSearch(keyword) {
+            const input = document.getElementById('searchInput');
+            input.value = keyword;
+            input.dispatchEvent(new Event('input'));
+            input.focus();
+        }
+
+        function handleSearchResultClick(systemId, organId) {
+            selectSystem(systemId, organId);
+            document.getElementById('searchResultsBox').classList.add('hidden');
+            document.getElementById('explorer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            document.getElementById('searchResultsBox').classList.add('hidden');
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            document.getElementById('shortcutHint').classList.remove('hidden');
+            input.focus();
+        }
+
+        function renderQuizQuestion() {
+            const q = quizQuestions[currentQuizIndex];
+            quizAnswered = false;
+
+            const currentNum = String(currentQuizIndex + 1).padStart(2, '0');
+            const totalNum = String(quizQuestions.length).padStart(2, '0');
+            const progressPct = Math.round(((currentQuizIndex + 1) / quizQuestions.length) * 100);
+
+            document.getElementById('quizProgressText').textContent = `Q${currentNum} / ${totalNum}`;
+            document.getElementById('quizPercentProgress').textContent = `${progressPct}%`;
+            document.getElementById('quizScoreLive').textContent = `${quizScore} / ${quizQuestions.length}`;
+            document.getElementById('quizProgressBar').style.width = `${progressPct}%`;
+
+            document.getElementById('quizQuestionText').textContent = q.question;
+            document.getElementById('quizFeedbackBox').classList.add('hidden');
+            document.getElementById('quizNextBtn').classList.add('hidden');
+
+            document.getElementById('quizOptionsContainer').innerHTML = q.options.map((opt, idx) => `
+                <button
+                    onclick="selectQuizOption(${idx})"
+                    id="quiz-opt-${idx}"
+                    class="quiz-opt-btn w-full text-left p-3 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-slate-50 font-medium text-sm text-slate-800 transition flex items-center gap-3"
+                >
+                    <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-mono font-bold border border-slate-200 flex items-center justify-center text-xs shrink-0">
+                        ${['A', 'B', 'C', 'D'][idx]}
+                    </span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(selectedIndex) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizQuestions[currentQuizIndex];
+            const isCorrect = selectedIndex === q.correctIndex;
+            if (isCorrect) quizScore++;
+
+            document.getElementById('quizScoreLive').textContent = `${quizScore} / ${quizQuestions.length}`;
+
+            document.querySelectorAll('.quiz-opt-btn').forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-500', 'hover:bg-slate-50');
+                if (idx === q.correctIndex) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-teal-500', 'bg-teal-50/70', 'text-teal-950');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-rose-500', 'bg-rose-50/70', 'text-rose-950');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const feedbackBox = document.getElementById('quizFeedbackBox');
+            feedbackBox.classList.remove('hidden', 'bg-teal-50/80', 'border-teal-200', 'text-teal-950', 'bg-rose-50/80', 'border-rose-200', 'text-rose-950');
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-teal-50/80', 'border-teal-200', 'text-teal-950');
+                feedbackBox.innerHTML = `<strong class="font-mono text-teal-800">CORRECT:</strong> ${q.hint}`;
+            } else {
+                feedbackBox.classList.add('bg-rose-50/80', 'border-rose-200', 'text-rose-950');
+                feedbackBox.innerHTML = `<strong class="font-mono text-rose-800">NOTE:</strong> ${q.hint}`;
+            }
+
+            const nextBtn = document.getElementById('quizNextBtn');
+            nextBtn.querySelector('span').textContent = currentQuizIndex < quizQuestions.length - 1 ? 'ข้อถัดไป' : 'ดูคะแนน';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQuizIndex < quizQuestions.length - 1) {
+                currentQuizIndex++;
+                renderQuizQuestion();
+            } else {
+                document.getElementById('quizQuestionArea').classList.add('hidden');
+                document.getElementById('quizResultArea').classList.remove('hidden');
+                const pct = Math.round((quizScore / quizQuestions.length) * 100);
+                document.getElementById('quizFinalScoreText').textContent = `${quizScore} / ${quizQuestions.length}`;
+                document.getElementById('quizPercentageText').textContent = `ACCURACY ${pct}%`;
+            }
+        }
+
+        function restartQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quizResultArea').classList.add('hidden');
+            document.getElementById('quizQuestionArea').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        function copyCreatorHandle() {
+            const tempInput = document.createElement('input');
+            tempInput.value = 'i4o532';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const btn = document.getElementById('copyIgBtn');
+            const originalText = btn.textContent;
+            btn.textContent = 'Copied!';
+            btn.classList.add('bg-teal-600', 'text-white', 'border-teal-600');
+            btn.classList.remove('bg-white', 'text-slate-700');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.remove('bg-teal-600', 'text-white', 'border-teal-600');
+                btn.classList.add('bg-white', 'text-slate-700');
+            }, 1800);
+        }
+    </script>
+</body>
+</html>
